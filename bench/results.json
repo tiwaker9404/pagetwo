@@ -1,0 +1,38 @@
+{
+ "nothing wrong": {
+  "ready": 180
+ },
+ "wrong year": {
+  "ask the client": 144
+ },
+ "wrong person": {
+  "ask the client": 144
+ },
+ "picture, no text": {
+  "a person should look": 144
+ },
+ "no year shown": {
+  "a person should look": 144
+ },
+ "page left out": {
+  "ask the client": 108
+ },
+ "draft copy": {
+  "ask the client": 72
+ },
+ "wrong document": {
+  "ask the client": 36
+ },
+ "statement not attached": {
+  "ask the client": 36
+ },
+ "month missing": {
+  "ask the client": 36
+ },
+ "same month twice": {
+  "ask the client": 36
+ },
+ "balances don't carry": {
+  "a person should look": 36
+ }
+}
