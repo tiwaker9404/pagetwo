@@ -19,13 +19,13 @@ def requests(rows):
 def one(job):
     style, seed, kind, fault = job
     rng = make.rng_for(style, seed)
-    _, partner, rows = make.household(rng)
+    client, partner, rows = make.household(rng)
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
         for r in rows:
             if r["kind"] == kind or kind is None:
                 make.write(folder, r, partner, style, rng, fault)
-        results, _ = check(requests(rows), [read(f) for f in sorted(folder.glob("*.pdf"))])
+        results, _ = check(requests(rows), [read(f, {r["payer"] for r in rows}, {client, partner}) for f in sorted(folder.glob("*.pdf"))])
     return [(style, r.request.kind, fault, r.verdict, r.reasons) for r in results if kind in (None, r.request.kind)]
 
 

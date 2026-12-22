@@ -1,9 +1,8 @@
 """Decide, for each thing on the request list, whether what the client sent settles it."""
-import re
 from calendar import month_name
 from dataclasses import dataclass, field
 
-from .read import NAMES, Doc
+from .read import NAMES, Doc, is_person, issuer
 
 READY, ASK, PERSON, WAITING = "ready", "ask the client", "a person should look", "nothing yet"
 
@@ -30,18 +29,6 @@ class Result:
     files: list[str] = field(default_factory=list)
 
 
-def _issuer(name):
-    words = re.sub(r"[^a-z0-9& ]", "", (name or "").lower()).split()
-    return " ".join(w for w in words if w not in {"inc", "llc", "lp", "llp", "na", "co", "corp", "the"})
-
-
-def _is_person(asked, shown):
-    """First and last name must both be there. Order, case and middle names don't matter."""
-    words = re.sub(r"[^a-z ]", " ", shown.lower()).split()
-    parts = asked.lower().split()
-    return parts[0] in words and parts[-1] in words
-
-
 def _unknown(doc: Doc, needs):
     missing = [label for attribute, label in needs if getattr(doc, attribute) is None]
     return doc.unsure + ([f"it doesn't clearly show {' or '.join(missing)}"] if missing and not doc.unsure else [])
@@ -52,7 +39,7 @@ def _problems(request: Request, doc: Doc):
     out = []
     if doc.kind and doc.kind != request.kind:
         return [f"it's a {NAMES[doc.kind]}, not the {NAMES[request.kind]}"]
-    if doc.person and not _is_person(request.person, doc.person):
+    if doc.person and not is_person(request.person, doc.person):
         out.append(f"it's in the name of {doc.person}, not {request.person}")
     if doc.year and doc.year != request.year:
         out.append(f"it's for {doc.year}, not {request.year}")
@@ -129,12 +116,12 @@ def check(requests: list[Request], docs: list[Doc]):
     given = {i: [] for i in range(len(requests))}
     loose = []
     for doc in docs:
-        same = [i for i, r in enumerate(requests) if doc.payer and _issuer(r.payer) == _issuer(doc.payer)]
+        same = [i for i, r in enumerate(requests) if doc.payer and issuer(r.payer) == issuer(doc.payer)]
         if doc.account:
             same = [i for i in same if requests[i].account in (None, doc.account)]
         kind = [i for i in same if requests[i].kind == doc.kind] or same
         # Two people can have the same form from the same employer.
-        best = [i for i in kind if doc.person and _is_person(requests[i].person, doc.person)] or kind
+        best = [i for i in kind if doc.person and is_person(requests[i].person, doc.person)] or kind
         if best and (len(best) == 1 or len({requests[i].kind for i in best}) > 1 and doc.kind):
             given[best[0]].append(doc)
         else:
