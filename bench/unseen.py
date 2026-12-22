@@ -1,6 +1,7 @@
 """Three layouts written after the reader was finished, closer to how payroll firms, brokers and banks word things.
 
 python -m bench.unseen: what happens when the reader meets wording it has never seen?
+It recognised none of them at first, so the reader was changed. bench/second.py is the fresh test since then.
 The number that matters is how often a bad document is called ready.
 """
 import json
@@ -81,7 +82,7 @@ def statement(path, r, style, month, opening, closing, skip=(), year=None):
 
 
 def one(job):
-    style, seed, kind, fault = job
+    style, seed, kind, fault, form, statement = job
     rng = make.rng_for(style, seed)
     client, partner, rows = make.household(rng)
     with tempfile.TemporaryDirectory() as tmp:
@@ -92,10 +93,10 @@ def one(job):
     return [(style, r.request.kind, fault, r.verdict, r.reasons) for r in results if kind in (None, r.request.kind)]
 
 
-def main():
+def report(styles, form, statement, save_as):
     kinds = ["w2", "1099-int", "1099-brokerage", "k1", "bank-statement"]
-    jobs = [(s, h, None, None) for s in STYLES for h in range(HOUSEHOLDS)]
-    jobs += [(s, h, k, f) for s in STYLES for h in range(HOUSEHOLDS) for k in kinds for f in make.faults_for(k)]
+    jobs = [(s, h, None, None, form, statement) for s in styles for h in range(HOUSEHOLDS)]
+    jobs += [(s, h, k, f, form, statement) for s in styles for h in range(HOUSEHOLDS) for k in kinds for f in make.faults_for(k)]
     with ProcessPoolExecutor() as pool:
         rows = [row for part in pool.map(one, jobs, chunksize=8) for row in part]
     table = {}
@@ -105,14 +106,14 @@ def main():
         print(f"{fault:<26}{dict(counts)}")
     bad = [r for r in rows if r[2] and r[3] == "ready"]
     print("bad documents called ready:", len(bad), "of", sum(1 for r in rows if r[2]))
-    for r in bad[:8]:
+    for r in sorted({r[:4] for r in bad}):
         print("  ", r)
     good_asked = [r for r in rows if not r[2] and r[3] == "ask the client"]
     print("good documents the client was asked for again:", len(good_asked))
-    for r in good_asked[:8]:
+    for r in sorted({r[:2] for r in good_asked}):
         print("  ", r)
-    Path(__file__).with_name("unseen.json").write_text(json.dumps(table, indent=1))
+    Path(__file__).with_name(save_as).write_text(json.dumps(table, indent=1))
 
 
 if __name__ == "__main__":
-    main()
+    report(STYLES, form, statement, "unseen.json")

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Received isn't usable</title>
+<meta name="claude:search" content="A demo of pagetwo, a tool that opens each document an accounting client sends and checks that it's the right one before it's marked received: right year, right person, every page there. Shows a made-up tax folder, the drafted email to the client, and test results.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1a16);--bar:light-dark(#e2f1e6,#1a2c25);--ink:light-dark(#12291f,#e9f4ed);--soft:light-dark(#4b6358,#a9c2b5);--red:light-dark(#b8232f,#ff8f8f);--ok:light-dark(#11663f,#7fd6a6);--ask:light-dark(#5a4300,#f4cf63);--desk:light-dark(#c9dfd0,#24392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:44px 20px 64px}
+h1{font-size:clamp(34px,5vw,54px);line-height:1.05;font-weight:800;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+p{max-width:66ch;margin:0 0 14px}
+section{margin-top:60px}
+#work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;margin-top:30px;align-items:start}
+#list{list-style:none;margin:0;padding:0}
+#list li:nth-child(odd){background:var(--bar)}
+#list button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;width:100%;padding:12px 14px;min-height:62px;border-left:5px solid transparent}
+#list button[aria-pressed=true]{border-left-color:var(--ink)}
+#list button:hover b{text-decoration:underline}
+#list b{font-weight:600;line-height:1.3}#list small{grid-column:1;font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+#list span{font-weight:600;font-size:15px;grid-row:1/3;grid-column:2;align-self:center;text-align:right;max-width:8em;line-height:1.25}
+.ready{color:var(--ok)}.ask{color:var(--red)}.person{color:var(--ask)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red)!important;outline-offset:2px}
+#desk{background:var(--desk);padding:22px 22px 24px;position:sticky;top:14px}
+#sheet{position:relative;background:#fff;box-shadow:0 2px 0 #0003}
+#sheet img{display:block;width:100%;height:auto}
+#sheet i{position:absolute;background:#ffe500;mix-blend-mode:multiply;transform:skewX(-6deg);border-radius:3px}
+#say{margin:0 0 16px;font-size:20px;line-height:1.35;font-weight:600}
+#strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}#strip:empty{display:none}
+#strip span{height:52px;display:grid;place-items:center;background:#fff;color:#12291f;font-size:15px;font-weight:600}
+#strip .gone{background:none;border:2px dashed var(--red);color:var(--red)}
+#mail{white-space:pre-wrap;background:var(--bar);padding:24px;margin:20px 0 14px;max-width:46rem;font:inherit;overflow-wrap:anywhere}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:8px 18px;border:2px solid var(--ink);background:none;color:inherit;cursor:pointer}
+.scroll{overflow-x:auto;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:12px 14px;vertical-align:top}thead th{border-bottom:2px solid var(--ink)}tbody th{font-weight:600}
+tbody tr:nth-child(odd){background:var(--bar)}td{font-variant-numeric:tabular-nums}
+a{color:inherit}
+@media(max-width:800px){#work{grid-template-columns:minmax(0,1fr)}#desk{position:static;order:-1;padding:16px}}
+</style></head><body><main>
+<h1>All seven documents arrived. Only two are ready.</h1>
+<p>An accounting firm asked a client for seven things, and the client sent something for each. pagetwo opens every file and checks that it’s the right year, the right person and all there, before anyone marks it received.</p>
+<p>The family, the companies and the documents are made up.</p>
+<div id="work"><ul id="list"></ul><div id="desk" aria-live="polite"><p id="say"></p><div id="sheet"></div><div id="strip"></div></div></div>
+
+<section><h2>One email, asking for everything</h2>
+<p>The client hears once, with the exact problem for each item. pagetwo only drafts it. The photo it couldn’t read isn’t in the email, because the document may already be there. A person at the firm looks at that one first.</p>
+<pre id="mail"></pre><button class="btn" id="copy">Copy email</button></section>
+
+<section><h2>When it isn’t sure, it asks a person</h2>
+<p>I planted one problem at a time in made-up folders: wrong year, wrong name, a page left out, a missing month, a photo with no text. The hard part was layouts it had never seen. My first version recognised none of them, so I changed it to look for the names the firm already has. Then I wrote three more layouts and tried again.</p>
+<div class="scroll"><table><thead><tr><th>Layouts</th><th>Good items marked ready</th><th>Bad items marked ready</th></tr></thead><tbody>
+<tr><th>The three I built it on</th><td>180 of 180</td><td>0 of 936</td></tr>
+<tr><th>Three new ones</th><td>60 of 180. The rest went to a person.</td><td>0 of 936</td></tr></tbody></table></div>
+<p>So on a new layout it’s careful, but slow: two of the three went to a person every time. In a real firm I’d let an AI model do the reading, keep these checks as they are, and make the model quote the page for every fact it reports.</p></section>
+
+<section><h2>What this hasn’t shown</h2>
+<p>It has never seen a real client’s documents. Real forms are messier than mine, and I wrote both the documents and the checks. The next test would be a firm’s own folder from last year, compared with what its staff had to go back and ask for.</p></section>
+</main><script>
+{const $=i=>document.getElementById(i),items=/*ITEMS*/[],mail=/*EMAIL*/'';
+const label={'ready':['Ready','ready'],'ask the client':['Ask the client','ask'],'a person should look':['A person should look','person']};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('mail').textContent=mail;
+items.forEach((d,i)=>{const li=document.createElement('li'),b=document.createElement('button'),[t,c]=label[d.verdict];
+  b.innerHTML='<b></b><span></span><small></small>';b.children[0].textContent=d.title;b.children[1].textContent=t;b.children[1].className=c;b.children[2].textContent=`${d.who}: ${d.file}`;
+  b.onclick=()=>{show(i);if(innerWidth<=800)$('desk').scrollIntoView({block:'start'})};li.append(b);$('list').append(li)});
+const say=d=>d.verdict==='ready'?'Right form, right year, right person.':d.verdict==='a person should look'?'It’s a photo with no text to read. It might be the form we need, so a person should look.':cap(d.reasons.join('; '))+'.';
+function show(i){const d=items[i];[...$('list').querySelectorAll('button')].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('say').textContent=say(d);
+  $('sheet').innerHTML=`<img alt="" src="${d.image}">`+d.marks.map(([x,y,w,h])=>`<i style="left:${x-.6}%;top:${y-.4}%;width:${w+1.2}%;height:${h+.8}%"></i>`).join('');
+  $('sheet').firstChild.alt=`First page of ${d.file}`;
+  const m='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  $('strip').innerHTML=(d.pages.length?d.pages.map(([n,on])=>[`p. ${n}`,on]):d.months.map((on,j)=>[m[j],on])).map(([t,on])=>`<span class="${on?'':'gone'}">${t}</span>`).join('');
+}
+show(2);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(mail);$('copy').textContent='Copied'}catch{getSelection().selectAllChildren($('mail'));$('copy').textContent='Selected, now copy it'}};
+}
+</script></body></html>

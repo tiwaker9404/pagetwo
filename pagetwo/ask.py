@@ -5,7 +5,7 @@ from .check import ASK, WAITING
 def _need(result):
     if result.verdict == WAITING:
         return f"{result.request.title} for {result.request.year}: we don't have this yet."
-    return f"{result.request.title} for {result.request.year}: we got a file, but {'; '.join(result.reasons)}."
+    return f"{result.request.title} for {result.request.year}: we got {'some' if result.request.kind == 'bank-statement' else 'a file'}, but {'; '.join(result.reasons)}."
 
 
 def email(client: str, results) -> str:

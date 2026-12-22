@@ -17,8 +17,9 @@ class Request:
 
     @property
     def title(self):
-        end = f" ending {self.account}" if self.account else ""
-        return f"{self.payer} {NAMES[self.kind]}{'s' if self.kind == 'bank-statement' else ''}{end}"
+        if self.kind == "bank-statement":
+            return f"{self.payer} statements" + (f" (account {self.account})" if self.account else "")
+        return f"{self.payer} {NAMES[self.kind]}"
 
 
 @dataclass
@@ -45,7 +46,7 @@ def _problems(request: Request, doc: Doc):
         out.append(f"it's for {doc.year}, not {request.year}")
     if doc.missing_pages:
         pages = ", ".join(map(str, doc.missing_pages))
-        out.append(f"page{'s' * (len(doc.missing_pages) > 1)} {pages} of {doc.page_total} missing")
+        out.append(f"page{'s' * (len(doc.missing_pages) > 1)} {pages} {f'of {doc.page_total} ' if doc.page_total else ''}{'are' if len(doc.missing_pages) > 1 else 'is'} missing")
     if doc.draft:
         out.append("it's marked as a draft, not the final version")
     if doc.points_to_statement and not doc.has_statement and not doc.missing_pages:
@@ -96,7 +97,7 @@ def _statements(request, docs):
             months.setdefault(doc.end.month, []).append(doc)
     absent = [m for m in range(1, 13) if m not in months]
     if absent and not look:
-        ask.append("nothing for " + ", ".join(month_name[m] for m in absent))
+        ask.append(", ".join(month_name[m] for m in absent) + (" is missing" if len(absent) == 1 else " are missing"))
     for m, copies in months.items():
         if len({(d.opening, d.closing) for d in copies}) > 1:
             look.append(f"two different statements for {month_name[m]}")

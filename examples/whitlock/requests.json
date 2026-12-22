@@ -1,0 +1,51 @@
+{
+  "client": "Maya Whitlock",
+  "household": [
+    "Owen Whitlock"
+  ],
+  "requests": [
+    {
+      "kind": "w2",
+      "payer": "Fernhill Clinics Inc",
+      "person": "Maya Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "w2",
+      "payer": "Basalt Tooling LLC",
+      "person": "Owen Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "1099-int",
+      "payer": "Harbor Bank",
+      "person": "Maya Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "1099-brokerage",
+      "payer": "Northgate Securities",
+      "person": "Maya Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "k1",
+      "payer": "Marlow Street Partners LP",
+      "person": "Maya Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "1099-div",
+      "payer": "Copperline Brokerage",
+      "person": "Owen Whitlock",
+      "year": 2026
+    },
+    {
+      "kind": "bank-statement",
+      "payer": "Harbor Bank",
+      "person": "Maya Whitlock",
+      "year": 2026,
+      "account": "4417"
+    }
+  ]
+}

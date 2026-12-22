@@ -185,8 +185,8 @@ def _year(lines, doc):
     for line in lines:
         if re.search(r"\brev\b", line, re.I):  # the form's own revision date
             continue
-        if m := re.search(r"\b(?:tax|calendar) year:? (20\d\d)\b", line, re.I):
-            years.append(int(m[1]))
+        if labelled := re.findall(r"\b(?:tax|calendar) year:? (20\d\d)\b", line, re.I):
+            years.append(max(map(int, labelled)))  # two on one line are columns: this year beside last year
         elif m := re.match(r"(?:year:? )?(20\d\d)$", line, re.I):
             years.append(int(m[1]))
         elif m := re.match(r"(20\d\d) (?:form|schedule|consolidated|composite|1099|w-2)", line, re.I):
